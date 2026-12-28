@@ -9,6 +9,14 @@ services:
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
     healthCheckPath: /health
+    # Rebuild only when the API or the docs change (README or web edits don't spend build minutes).
+    buildFilter:
+      paths:
+        - apps/api/**
+        - data/**
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
     envVars:
       - key: DATABASE_URL
         sync: false
