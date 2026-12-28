@@ -41,6 +41,11 @@ create table if not exists agent_steps (
 );
 create index if not exists agent_steps_created_idx on agent_steps (created_at);
 
+create table if not exists meta (
+  key text primary key,
+  value text not null
+);
+
 create table if not exists tickets (
   id bigserial primary key,
   conversation_id uuid references conversations (id) on delete cascade,

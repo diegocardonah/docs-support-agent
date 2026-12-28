@@ -30,14 +30,35 @@ export function Chat() {
   const [error, setError] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
+  const [waking, setWaking] = useState(false);
+
+  // The free host puts the API to sleep when idle; the first request wakes it in about 30-60 seconds.
   useEffect(() => {
-    api
-      .health()
-      .then((h) => {
-        setHealth(h);
-        setProvider(h.defaultProvider);
-      })
-      .catch(() => setHealthError("The API isn't reachable. Start it with `pnpm dev` from the repo root."));
+    let cancelled = false;
+    (async () => {
+      const deadline = Date.now() + 120_000;
+      while (!cancelled) {
+        try {
+          const h = await api.health();
+          if (cancelled) return;
+          setHealth(h);
+          setProvider(h.defaultProvider);
+          setWaking(false);
+          return;
+        } catch {
+          if (Date.now() > deadline) {
+            setHealthError("The demo server isn't answering. Try again in a few minutes.");
+            setWaking(false);
+            return;
+          }
+          setWaking(true);
+          await new Promise((r) => setTimeout(r, 3000));
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -111,6 +132,9 @@ export function Chat() {
         <section className="chat" aria-label="Chat">
           <div className="messages" aria-live="polite">
             {healthError && <p className="error">{healthError}</p>}
+            {waking && !healthError && (
+              <p className="muted">Waking up the demo server. It sleeps when nobody is using it, so this takes about 30-60 seconds…</p>
+            )}
             {messages.length === 0 && !healthError && (
               <div className="empty">
                 <p>Ask about shipping, returns, repairs, rentals or store hours. Try one of these:</p>

@@ -13,6 +13,8 @@ const schema = z.object({
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_MODEL: z.string().default("gpt-5-mini"),
   EMBEDDINGS: z.enum(["local", "none"]).default("local"),
+  /** On boot, create the tables and load the docs if they changed. For hosts where you can't run commands. */
+  AUTO_SETUP: z.stringbool().default(false),
   MAX_COST_PER_CONVERSATION_USD: z.coerce.number().positive().default(0.1),
   DAILY_BUDGET_USD: z.coerce.number().positive().default(2),
   MAX_STEPS_PER_TURN: z.coerce.number().int().positive().default(6),

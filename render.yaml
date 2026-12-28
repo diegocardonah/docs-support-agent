@@ -1,0 +1,26 @@
+# One-click deploy of the API on Render's free plan: https://render.com/deploy?repo=https://github.com/diegocardonah/docs-support-agent
+# The database is separate (any Postgres with pgvector, e.g. Neon's free plan). Render asks for the two secrets.
+services:
+  - type: web
+    name: docs-support-agent-api
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: AUTO_SETUP
+        value: "true"
+      - key: WEB_ORIGIN
+        value: https://docs-support-agent-demo.netlify.app
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DAILY_BUDGET_USD
+        value: "1"
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=320

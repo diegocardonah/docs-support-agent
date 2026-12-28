@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.next
+**/out
+**/.env
+.git
+evals/results
+docs
+apps/web

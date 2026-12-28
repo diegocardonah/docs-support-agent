@@ -1,10 +1,10 @@
 import { loadConfig } from "../config.js";
 import { createPool } from "../db/pool.js";
-import { SCHEMA_SQL } from "../db/schema.js";
+import { migrate } from "../db/setup.js";
 
 async function main() {
   const pool = createPool(loadConfig().DATABASE_URL);
-  await pool.query(SCHEMA_SQL);
+  await migrate(pool);
   await pool.end();
   console.log("Schema ready.");
 }
