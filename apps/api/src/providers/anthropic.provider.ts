@@ -38,7 +38,7 @@ export class AnthropicProvider implements ChatProvider {
       const started = Date.now();
       const response = await this.client.beta.messages.create({
         model: this.model,
-        max_tokens: 4096,
+        max_tokens: 2048, // includes thinking; also bounds how far one call can overshoot the spend cap
         system: SYSTEM_PROMPT,
         tools,
         messages,

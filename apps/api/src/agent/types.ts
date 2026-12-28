@@ -45,7 +45,7 @@ export interface TurnInput {
   budgetLeftUsd: number;
 }
 
-export type StopReason = "done" | "cost_limit" | "max_steps" | "refusal" | "max_tokens";
+export type StopReason = "done" | "cost_limit" | "max_steps" | "refusal" | "max_tokens" | "error";
 
 export interface TurnResult {
   reply: string;
@@ -68,4 +68,5 @@ export const REPLIES = {
   maxSteps: "I couldn't finish that one. Could you rephrase the question, or ask me to connect you with a person?",
   refusal: "I can't help with that here. If you need something from the shop, I can connect you with a person.",
   empty: "Sorry, I don't have an answer for that. Would you like me to connect you with a person?",
+  error: "Something went wrong on our side. Please try again in a moment, or ask me to connect you with a person.",
 };

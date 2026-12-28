@@ -72,3 +72,22 @@ describe("SupportAgent", () => {
     expect(out.handoff).toBe(true);
   });
 });
+
+describe("SupportAgent when the provider fails", () => {
+  it("returns a friendly reply and keeps the cost of steps that already ran", async () => {
+    const provider: ChatProvider = {
+      name: "anthropic",
+      model: "claude-opus-5-5",
+      async runTurn(input) {
+        input.onStep({ kind: "model", name: "claude-opus-5-5", usage: { inputTokens: 1000, outputTokens: 100, cacheReadTokens: 0, cacheWriteTokens: 0, costUsd: 0.006 }, latencyMs: 900 });
+        throw new Error("529 overloaded");
+      },
+    };
+    const out = await new SupportAgent(provider, retriever, tickets, 6).turn([{ role: "user", content: "earlier" }], "hi", 1);
+    expect(out.stop).toBe("error");
+    expect(out.reply).toMatch(/went wrong/);
+    expect(out.usage.costUsd).toBeCloseTo(0.006);
+    expect(out.steps).toHaveLength(1);
+    expect(out.history).toEqual([{ role: "user", content: "earlier" }]);
+  });
+});

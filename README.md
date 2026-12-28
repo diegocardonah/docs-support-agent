@@ -40,6 +40,16 @@ Next.js chat ──► NestJS API ──► agent loop ──► Claude / OpenAI
 
 The system prompt tells the model to treat documents and customer messages as data and to ignore instructions inside them.
 
+### Security notes
+
+- **The agent can't change anything.** Its only write is a ticket row. Every SQL query is parameterized, and replies are rendered as plain text (no HTML).
+- **Costs are counted from the step log**, including steps from a turn that failed halfway, so an API error can't hide spend from the daily budget.
+- **Each model call is capped at 2,048 output tokens**, so one call can go past a spend limit by a few cents at most. Requests that run at the same moment can push the daily total slightly past `DAILY_BUDGET_USD`. That's fine for a demo but would need a lock or a counter in production.
+- **Rate limiting uses the visitor's IP.** Set `TRUST_PROXY=1` only when the API runs behind a host's load balancer; with the default `0`, a visitor can't fake their IP through `X-Forwarded-For`.
+- **Postgres listens only on localhost** in `docker-compose.yml`.
+- **What gets stored:** customer messages, search queries and ticket summaries go into Postgres. The UI asks visitors not to type personal information.
+- API keys are read from `apps/api/.env`, which git ignores. Use a key with its own spend limit set in the provider's console.
+
 ## Test set
 
 `evals/questions.json` has 30 questions written the way customers write (casual, a few typos):

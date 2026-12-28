@@ -1,6 +1,6 @@
 import type { Retriever } from "../retrieval/retriever.js";
 import { extractCitations, stripCitations } from "./citations.js";
-import type { ChatProvider, Step, StopReason, ToolOutcome, Usage } from "./types.js";
+import { REPLIES, addUsage, emptyUsage, type ChatProvider, type Step, type StopReason, type ToolOutcome, type TurnResult, type Usage } from "./types.js";
 
 export interface TicketSink {
   create(summary: string, priority: string): Promise<number>;
@@ -73,14 +73,23 @@ export class SupportAgent {
       }
     };
 
-    const result = await this.provider.runTurn({
-      history,
-      userMessage: message,
-      exec,
-      onStep: (s) => steps.push(s),
-      maxSteps: this.maxSteps,
-      budgetLeftUsd,
-    });
+    let result: TurnResult;
+    try {
+      result = await this.provider.runTurn({
+        history,
+        userMessage: message,
+        exec,
+        onStep: (s) => steps.push(s),
+        maxSteps: this.maxSteps,
+        budgetLeftUsd,
+      });
+    } catch (error) {
+      // Keep the steps that already ran (and cost money) so they are logged and count toward the budgets.
+      console.error(`[agent] ${this.provider.name} failed:`, error instanceof Error ? error.message : error);
+      result = { reply: REPLIES.error, history, usage: emptyUsage(), stop: "error" };
+    }
+    // Cost comes from the logged steps, so a failed turn is still counted.
+    const usage = steps.reduce((sum, s) => (s.usage ? addUsage(sum, s.usage) : sum), emptyUsage());
 
     const sources = extractCitations(result.reply).map((id) => ({
       id,
@@ -93,7 +102,7 @@ export class SupportAgent {
       sources,
       handoff,
       ticketId,
-      usage: result.usage,
+      usage,
       stop: result.stop,
       steps,
       history: result.history,

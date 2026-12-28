@@ -34,6 +34,7 @@ export class OpenAIProvider implements ChatProvider {
         model: this.model,
         messages: [{ role: "system", content: SYSTEM_PROMPT }, ...turn],
         tools,
+        max_completion_tokens: 2048,
       });
       const choice = response.choices[0];
       const stepUsage = toUsage(this.model, response.usage);

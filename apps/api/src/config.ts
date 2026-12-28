@@ -4,6 +4,8 @@ const schema = z.object({
   DATABASE_URL: z.string().default("postgres://agent:agent@localhost:5544/support_agent"),
   PORT: z.coerce.number().default(3001),
   WEB_ORIGIN: z.string().default("http://localhost:3000"),
+  /** Proxy hops in front of the API (1 on most hosts). 0 = use the socket IP, so X-Forwarded-For can't be faked. */
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   PROVIDER: z.enum(["auto", "anthropic", "openai", "mock"]).default("auto"),
   ANTHROPIC_API_KEY: z.string().optional(),
   ANTHROPIC_MODEL: z.string().default("claude-opus-5-5"),
