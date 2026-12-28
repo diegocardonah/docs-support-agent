@@ -6,6 +6,8 @@ A support chat that answers customers from a company's own help documents, shows
 
 ![The chat answering a shipping question with its source, then handing a missing-order complaint to a person, with every step logged on the right](docs/screenshot.jpg)
 
+**Try it:** https://docs-support-agent-demo.netlify.app (made-up data; the server sleeps when idle, so the first question can take about a minute).
+
 **Result:** Claude answers 30 of 30 test questions correctly, at $0.23 for the whole set (under 1 cent per question) and about 3.4 seconds per answer. A no-LLM baseline gets 10 of 30.
 
 ## What it does
@@ -121,6 +123,17 @@ pnpm eval --provider=anthropic --max-cost=1      # stops when the run has spent 
 pnpm eval --ids=q01,q10                          # only some questions (saved as a separate -subset report)
 pnpm eval:retrieval                              # search quality only, free
 ```
+
+### Deploy
+
+The live demo runs on free plans: the chat is a static site on Netlify, the API is a Docker container on Render, and the database is Postgres with pgvector on Neon.
+
+1. Create a Postgres database with the `vector` extension available (Neon's free plan works) and copy its connection string.
+2. Open `https://render.com/deploy?repo=<your fork>`. It reads `render.yaml` and asks for `DATABASE_URL` and `ANTHROPIC_API_KEY`. On boot the API creates its tables and loads the docs (`AUTO_SETUP=true`), and skips the load when the docs haven't changed.
+3. Build the chat against that API and publish `apps/web/out` to any static host. With Netlify: `NEXT_PUBLIC_API_URL=https://<your-api>.onrender.com pnpm --filter web build && node scripts/deploy-web-netlify.mjs <site-name>`.
+4. Set `WEB_ORIGIN` on the API to the site's URL, so the browser is allowed to call it.
+
+The public demo has a $1 daily budget (`DAILY_BUDGET_USD`), so it can stop answering on a busy day.
 
 To use your own documents, replace the Markdown files in `data/docs/` (one `# Title`, sections with `## Heading`), run `pnpm ingest`, and write questions for them in `evals/questions.json`.
 
