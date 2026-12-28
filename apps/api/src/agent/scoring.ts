@@ -21,7 +21,21 @@ export interface Score {
 const NOT_KNOWN =
   /(don'?t|do not|doesn'?t|does not) (have|see|list|mention)|not (sure|able to find)|couldn'?t find|can'?t find|no information|isn'?t (covered|listed|mentioned)|not (covered|listed|mentioned)/i;
 
-const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ");
+const NUMBER_WORDS: Record<string, string> = {
+  one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10", twelve: "12",
+};
+
+/**
+ * Lowercases and evens out ways of writing the same fact, so "a 5-year warranty", "five years" and
+ * "5 years" all match. The first eval run failed a correct answer ("5-year") on exact text alone.
+ */
+export function norm(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve)\b/g, (w) => NUMBER_WORDS[w])
+    .replace(/\b(\d+)[\s-](year|month|week|day|hour|minute|mile)s?\b/g, "$1 $2s")
+    .replace(/\s+/g, " ");
+}
 
 /** Transparent rules instead of an LLM judge, so anyone can check why an item passed or failed. */
 export function scoreItem(item: EvalItem, obs: Observation): Score {
@@ -38,7 +52,13 @@ export function scoreItem(item: EvalItem, obs: Observation): Score {
     return { pass: false, reason: `no citation of ${item.sources.join(" or ")}` };
   }
   const reply = norm(obs.reply);
-  const missing = item.mustInclude.filter((m) => !reply.includes(norm(m)));
+  const missing = item.mustInclude.filter((m) => !containsTerm(reply, norm(m)));
   if (missing.length > 0) return { pass: false, reason: `missing ${missing.map((m) => `"${m}"`).join(", ")}` };
   return { pass: true, reason: "correct and cited" };
+}
+
+/** Whole-term match, so "5 days" doesn't count inside "15 days" and "$9" doesn't count inside "$99". */
+function containsTerm(text: string, term: string): boolean {
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^0-9a-z])${escaped}($|[^0-9a-z])`).test(text);
 }

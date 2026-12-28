@@ -4,6 +4,10 @@ A support chat that answers customers from a company's own help documents, shows
 
 **This is my own demo, not a client project.** The company (Cumbre Cycles, a bike shop with two stores) and all its documents are made up.
 
+![The chat answering a shipping question with its source, then handing a missing-order complaint to a person, with every step logged on the right](docs/screenshot.jpg)
+
+**Result:** Claude answers 30 of 30 test questions correctly, at $0.23 for the whole set (under 1 cent per question) and about 3.4 seconds per answer. A no-LLM baseline gets 10 of 30.
+
 ## What it does
 
 - Answers only from the shop's 12 help documents (shipping, returns, warranty, repairs, rentals and more) and cites them, like `[source: returns]`. The UI shows those citations as tags.
@@ -69,10 +73,20 @@ Scoring uses plain rules instead of an LLM judge, so anyone can see why an item 
 | Provider | Model | Passed | Answer | Unknown | Handoff | Cost |
 |---|---|---|---|---|---|---|
 | No-LLM baseline | mock-extractive | 10/30 (33%) | 5/22 | 2/4 | 3/4 | $0 |
-| Claude | claude-opus-5-5 | _pending_ | | | | |
-| OpenAI | gpt-5-mini | _pending_ | | | | |
+| Claude | claude-opus-5-5 | **30/30 (100%)** | 22/22 | 4/4 | 4/4 | $0.23 |
+| OpenAI | gpt-5-mini | not run yet (needs a key) | | | | |
 
-Full reports per run are written to `evals/results/`.
+Claude averaged 3.4 seconds per question. Full reports per run are written to `evals/results/`.
+
+### A bug I found in my own grader
+
+The first Claude run scored 29/30. The one failure, q05 ("how long is the warranty on the frame?"), was a correct answer: Claude wrote "a 5-year warranty" and the scorer looked for the exact text "5 years". The agent was right and the grader was wrong.
+
+I changed the scorer to even out how numbers are written ("5-year", "five years" and "5 years" now match). While writing a test for that, I found a second grader bug: plain substring matching counted "5 days" inside "15 days" and "$9" inside "$99", which could pass a wrong answer. It now matches whole terms.
+
+Both fixes have tests in `apps/api/test/scoring.test.ts`. A script checked that all 30 answer keys still appear in their source documents. The rerun scored 30/30, and the no-LLM baseline stayed at 10/30, so the stricter matching didn't make the test easier.
+
+A perfect score also means this set is now too easy for Claude. The next questions to add are multi-turn conversations, questions where two documents seem to disagree, and prompt-injection attempts.
 
 ### Search quality, measured before any LLM
 
@@ -104,7 +118,7 @@ Other commands:
 pnpm test                                        # unit tests (no database or API key needed)
 pnpm eval                                        # 30-question eval on the default provider
 pnpm eval --provider=anthropic --max-cost=1      # stops when the run has spent $1
-pnpm eval --ids=q01,q10                          # only some questions
+pnpm eval --ids=q01,q10                          # only some questions (saved as a separate -subset report)
 pnpm eval:retrieval                              # search quality only, free
 ```
 

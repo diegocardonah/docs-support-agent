@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scoreItem, type EvalItem } from "../src/agent/scoring.js";
+import { norm, scoreItem, type EvalItem } from "../src/agent/scoring.js";
 
 const answer: EvalItem = { id: "q1", question: "?", expect: "answer", sources: ["shipping"], mustInclude: ["$9"], category: "shipping" };
 
@@ -28,5 +28,21 @@ describe("scoreItem", () => {
     const handoff: EvalItem = { ...answer, expect: "handoff", sources: [], mustInclude: [] };
     expect(scoreItem(handoff, { reply: "Sure.", sources: [], handoff: false }).pass).toBe(false);
     expect(scoreItem(handoff, { reply: "Passing you on.", sources: [], handoff: true }).pass).toBe(true);
+  });
+});
+
+describe("norm", () => {
+  it("matches the same fact written different ways", () => {
+    const item: EvalItem = { id: "q", question: "?", expect: "answer", sources: ["warranty"], mustInclude: ["5 years"], category: "warranty" };
+    for (const reply of ["Frames have a 5-year warranty.", "Frames are covered for five years.", "It is 5 years."]) {
+      expect(scoreItem(item, { reply, sources: [{ id: "warranty", verified: true }], handoff: false }).pass).toBe(true);
+    }
+  });
+
+  it("does not count a number inside a bigger one", () => {
+    const item: EvalItem = { id: "q", question: "?", expect: "answer", sources: ["returns"], mustInclude: ["5 days", "$9"], category: "returns" };
+    const s = scoreItem(item, { reply: "You have a 15-day window and it costs $99.", sources: [{ id: "returns", verified: true }], handoff: false });
+    expect(s).toEqual({ pass: false, reason: 'missing "5 days", "$9"' });
+    expect(norm("15-day window")).toBe("15 days window");
   });
 });

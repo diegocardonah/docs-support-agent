@@ -30,7 +30,7 @@ async function main() {
   const agent = new SupportAgent(provider, retriever, { create: async () => ++ticket }, config.MAX_STEPS_PER_TURN);
 
   console.log(`Running ${items.length} questions on ${provider.name} (${provider.model}), spend cap $${maxCost}`);
-  const rows: { item: EvalItem; pass: boolean; reason: string; reply: string; costUsd: number; ms: number }[] = [];
+  const rows: { item: EvalItem; pass: boolean; reason: string; reply: string; sources: string[]; handoff: boolean; costUsd: number; ms: number }[] = [];
   let spent = 0;
   for (const item of items) {
     if (spent >= maxCost) {
@@ -40,9 +40,15 @@ async function main() {
     const t0 = Date.now();
     const out = await agent.turn([], item.question, config.MAX_COST_PER_CONVERSATION_USD);
     const ms = Date.now() - t0;
+    if (out.stop === "error") {
+      // An API error (no credit, bad key, outage) is not a wrong answer: stop instead of scoring it.
+      console.error(`Stopped at ${item.id}: the provider returned an error (see the log above). Nothing was scored for it.`);
+      process.exitCode = 1;
+      break;
+    }
     spent += out.usage.costUsd;
     const s = scoreItem(item, { reply: out.reply, sources: out.sources, handoff: out.handoff });
-    rows.push({ item, ...s, reply: out.reply, costUsd: out.usage.costUsd, ms });
+    rows.push({ item, ...s, reply: out.reply, sources: out.sources.map((x) => (x.verified ? x.id : `${x.id} (not retrieved)`)), handoff: out.handoff, costUsd: out.usage.costUsd, ms });
     console.log(`${s.pass ? "PASS" : "FAIL"} ${item.id} [${item.expect}] ${s.reason}`);
   }
   await pool.end();
@@ -72,7 +78,8 @@ async function main() {
 
   const outDir = path.join(EVALS_DIR, "results");
   await mkdir(outDir, { recursive: true });
-  const base = `${provider.name}-${provider.model}`;
+  // A run on some questions only gets its own file, so it never overwrites the full result.
+  const base = `${provider.name}-${provider.model}${ids ? "-subset" : ""}`;
   await writeFile(path.join(outDir, `${base}.md`), md);
   await writeFile(path.join(outDir, `${base}.json`), JSON.stringify(rows, null, 2));
   console.log(`\n${md}`);
