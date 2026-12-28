@@ -8,7 +8,7 @@ services:
     region: virginia
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
-    healthCheckPath: /health
+    healthCheckPath: /healthz
     # Rebuild only when the API or the docs change (README or web edits don't spend build minutes).
     buildFilter:
       paths:

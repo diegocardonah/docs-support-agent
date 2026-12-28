@@ -124,16 +124,22 @@ export class ChatService {
     return rows;
   }
 
+  private counts: { docs: number; chunks: number; at: number } | null = null;
+
   async health() {
-    const { rows } = await this.pool.query<{ chunks: string; docs: string }>(
-      "select count(*) as chunks, count(distinct doc_id) as docs from chunks",
-    );
+    // Cached for a minute: the endpoint has no rate limit, so repeated calls shouldn't each hit the database.
+    if (!this.counts || Date.now() - this.counts.at > 60_000) {
+      const { rows } = await this.pool.query<{ chunks: string; docs: string }>(
+        "select count(*) as chunks, count(distinct doc_id) as docs from chunks",
+      );
+      this.counts = { docs: Number(rows[0].docs), chunks: Number(rows[0].chunks), at: Date.now() };
+    }
     return {
       ok: true,
       defaultProvider: this.providers.defaultName,
       providers: this.providers.available(),
-      docs: Number(rows[0].docs),
-      chunks: Number(rows[0].chunks),
+      docs: this.counts.docs,
+      chunks: this.counts.chunks,
       embeddings: this.config.EMBEDDINGS,
     };
   }
