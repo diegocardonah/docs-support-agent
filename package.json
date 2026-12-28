@@ -1,0 +1,22 @@
+{
+  "name": "docs-support-agent",
+  "private": true,
+  "description": "Support agent that answers from a company's documents, with human handoff, a test set and cost limits.",
+  "scripts": {
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "migrate": "pnpm --filter api migrate",
+    "ingest": "pnpm --filter api ingest",
+    "eval": "pnpm --filter api eval",
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "eval:retrieval": "pnpm --filter api eval:retrieval"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "packageManager": "pnpm@12.11.2"
+}

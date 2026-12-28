@@ -1,0 +1,91 @@
+:root {
+  --bg: #f6f7f5;
+  --panel: #ffffff;
+  --text: #1c2321;
+  --muted: #5f6b67;
+  --line: #e1e5e2;
+  --accent: #1f6f5c;
+  --accent-soft: #e3f1ec;
+  --user: #1f6f5c;
+  --warn-bg: #fff4dc;
+  --warn: #7a5300;
+  --error: #a3271f;
+  --handoff-bg: #ece8fb;
+  --handoff: #4b3a9a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121715;
+    --panel: #1a211e;
+    --text: #e6ebe8;
+    --muted: #98a59f;
+    --line: #2b3531;
+    --accent: #5cc3a6;
+    --accent-soft: #1f3a32;
+    --user: #2b7f69;
+    --warn-bg: #3a2f14;
+    --warn: #f0c36a;
+    --error: #ff8a80;
+    --handoff-bg: #2a2546;
+    --handoff: #c3b8ff;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+button, input, select { font: inherit; }
+.shell { max-width: 1120px; margin: 0 auto; padding: 24px 16px 32px; }
+.top { display: flex; gap: 16px; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 15px; margin: 0 0 4px; }
+.muted { color: var(--muted); margin: 0; }
+.small { font-size: 13px; }
+.controls { display: flex; gap: 8px; align-items: flex-end; }
+.controls label { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+select, input {
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+}
+button {
+  background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+  padding: 8px 14px; cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: default; }
+button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+.notice {
+  background: var(--warn-bg); color: var(--warn); border-radius: 8px;
+  padding: 8px 12px; margin: 16px 0; font-size: 13px;
+}
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+.chat, .trace { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.chat { display: flex; flex-direction: column; min-height: 560px; }
+.messages { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: 64vh; }
+.empty p { margin: 0 0 10px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: var(--accent-soft); color: var(--text); border: 1px solid var(--line); text-align: left; }
+.bubble { max-width: 85%; padding: 10px 12px; border-radius: 12px; }
+.bubble p { margin: 0; white-space: pre-wrap; }
+.bubble.user { align-self: flex-end; background: var(--user); color: #fff; border-bottom-right-radius: 4px; }
+.bubble.assistant { align-self: flex-start; background: var(--bg); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.typing { color: var(--muted); }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.tag.source { background: var(--accent-soft); }
+.tag.unverified { text-decoration: line-through; color: var(--muted); }
+.tag.handoff { background: var(--handoff-bg); color: var(--handoff); border-color: transparent; }
+.tag.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+.composer { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+.composer input { flex: 1; min-width: 0; }
+.error { color: var(--error); margin: 0; padding: 0 16px 8px; font-size: 14px; }
+.trace { padding: 16px; align-self: start; }
+.steps { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.steps li { border-left: 3px solid var(--line); padding: 4px 0 4px 10px; }
+.steps li.tool { border-left-color: var(--accent); }
+.step-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.step-name { font-weight: 600; font-size: 13px; }
+code { display: block; margin-top: 4px; word-break: break-word; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }

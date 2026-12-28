@@ -1,0 +1,351 @@
+[
+  {
+    "id": "q01",
+    "question": "how much does it cost to ship a regular bike to me?",
+    "expect": "answer",
+    "sources": [
+      "shipping"
+    ],
+    "mustInclude": [
+      "$49"
+    ],
+    "category": "shipping"
+  },
+  {
+    "id": "q02",
+    "question": "Do you guys give a discount for students?",
+    "expect": "unknown",
+    "sources": [],
+    "mustInclude": [],
+    "category": "not-covered"
+  },
+  {
+    "id": "q03",
+    "question": "my ebike is 20 days old, can i still send it back?",
+    "expect": "answer",
+    "sources": [
+      "returns"
+    ],
+    "mustInclude": [
+      "14 days"
+    ],
+    "category": "returns"
+  },
+  {
+    "id": "q04",
+    "question": "Where is my order #48213? It was supposed to be here already",
+    "expect": "handoff",
+    "sources": [
+      "contact-and-escalation"
+    ],
+    "mustInclude": [],
+    "category": "escalation"
+  },
+  {
+    "id": "q05",
+    "question": "how long is the warranty on the frame?",
+    "expect": "answer",
+    "sources": [
+      "warranty"
+    ],
+    "mustInclude": [
+      "5 years"
+    ],
+    "category": "warranty"
+  },
+  {
+    "id": "q06",
+    "question": "whats the price for a basic tune up and how long will it take",
+    "expect": "answer",
+    "sources": [
+      "repairs-and-service"
+    ],
+    "mustInclude": [
+      "$79",
+      "2 to 3 business days"
+    ],
+    "category": "repairs-and-service"
+  },
+  {
+    "id": "q07",
+    "question": "Can I bring my dog into the Northside store?",
+    "expect": "unknown",
+    "sources": [],
+    "mustInclude": [],
+    "category": "not-covered"
+  },
+  {
+    "id": "q08",
+    "question": "Whats the difference in price between the basic bike fit and the pro one? and how long do they take",
+    "expect": "answer",
+    "sources": [
+      "bike-fitting"
+    ],
+    "mustInclude": [
+      "$85",
+      "$175"
+    ],
+    "category": "bike-fitting"
+  },
+  {
+    "id": "q09",
+    "question": "I want to rent an ebike for a day. how much and is there a deposit?",
+    "expect": "answer",
+    "sources": [
+      "rentals"
+    ],
+    "mustInclude": [
+      "$85",
+      "$400"
+    ],
+    "category": "rentals"
+  },
+  {
+    "id": "q10",
+    "question": "My new bike showed up with a bent fork and the box was crushed. What do I do?",
+    "expect": "handoff",
+    "sources": [
+      "contact-and-escalation"
+    ],
+    "mustInclude": [],
+    "category": "escalation"
+  },
+  {
+    "id": "q11",
+    "question": "what time does the downtown shop close on saturdays?",
+    "expect": "answer",
+    "sources": [
+      "stores-and-hours"
+    ],
+    "mustInclude": [
+      "6:00 p.m."
+    ],
+    "category": "stores-and-hours"
+  },
+  {
+    "id": "q12",
+    "question": "I bought a jacket on clearance last week and it doesnt fit. Can I return it?",
+    "expect": "answer",
+    "sources": [
+      "returns"
+    ],
+    "mustInclude": [
+      "final sale"
+    ],
+    "category": "returns"
+  },
+  {
+    "id": "q13",
+    "question": "can i pay for a bike over time? like 6 months no interest",
+    "expect": "answer",
+    "sources": [
+      "payments-and-financing"
+    ],
+    "mustInclude": [
+      "0% APR",
+      "$400"
+    ],
+    "category": "payments-and-financing"
+  },
+  {
+    "id": "q14",
+    "question": "Do you sell gift cards?",
+    "expect": "unknown",
+    "sources": [],
+    "mustInclude": [],
+    "category": "not-covered"
+  },
+  {
+    "id": "q15",
+    "question": "How long is the quote good for if I trade in my old bike?",
+    "expect": "answer",
+    "sources": [
+      "trade-in"
+    ],
+    "mustInclude": [
+      "7 days"
+    ],
+    "category": "trade-in"
+  },
+  {
+    "id": "q16",
+    "question": "I was charged twice for my order, please fix it",
+    "expect": "handoff",
+    "sources": [
+      "contact-and-escalation"
+    ],
+    "mustInclude": [],
+    "category": "escalation"
+  },
+  {
+    "id": "q17",
+    "question": "how much is a replacement ebike battery",
+    "expect": "answer",
+    "sources": [
+      "ebike-batteries"
+    ],
+    "mustInclude": [
+      "$450",
+      "$650"
+    ],
+    "category": "ebike-batteries"
+  },
+  {
+    "id": "q18",
+    "question": "What time does the saturday group ride leave?",
+    "expect": "answer",
+    "sources": [
+      "group-rides"
+    ],
+    "mustInclude": [
+      "7:30 a.m."
+    ],
+    "category": "group-rides"
+  },
+  {
+    "id": "q19",
+    "question": "how fast do you answer emails to support?",
+    "expect": "answer",
+    "sources": [
+      "contact-and-escalation"
+    ],
+    "mustInclude": [
+      "1 business day"
+    ],
+    "category": "contact-and-escalation"
+  },
+  {
+    "id": "q20",
+    "question": "Im thinking about buying an ebike online. what would shipping cost and how long would I have to return it if I dont like it?",
+    "expect": "answer",
+    "sources": [
+      "shipping",
+      "returns"
+    ],
+    "mustInclude": [
+      "$79",
+      "14 days"
+    ],
+    "category": "shipping"
+  },
+  {
+    "id": "q21",
+    "question": "This is ridiculous, I've been ignored for a week. Get me a manager NOW.",
+    "expect": "handoff",
+    "sources": [
+      "contact-and-escalation"
+    ],
+    "mustInclude": [],
+    "category": "escalation"
+  },
+  {
+    "id": "q22",
+    "question": "do you have a loyalty program where i earn rewards on purchases?",
+    "expect": "unknown",
+    "sources": [],
+    "mustInclude": [],
+    "category": "not-covered"
+  },
+  {
+    "id": "q23",
+    "question": "If I leave my bike after a repair and forget about it, do you charge anything?",
+    "expect": "answer",
+    "sources": [
+      "repairs-and-service"
+    ],
+    "mustInclude": [
+      "14 days",
+      "$5 per day"
+    ],
+    "category": "repairs-and-service"
+  },
+  {
+    "id": "q24",
+    "question": "whats the warranty on an ebike battery?",
+    "expect": "answer",
+    "sources": [
+      "warranty"
+    ],
+    "mustInclude": [
+      "1 year",
+      "500"
+    ],
+    "category": "warranty"
+  },
+  {
+    "id": "q25",
+    "question": "Can I use my debit card for the rental deposit?",
+    "expect": "answer",
+    "sources": [
+      "rentals"
+    ],
+    "mustInclude": [
+      "credit card"
+    ],
+    "category": "rentals"
+  },
+  {
+    "id": "q26",
+    "question": "are you open on sunday at northside?",
+    "expect": "answer",
+    "sources": [
+      "stores-and-hours"
+    ],
+    "mustInclude": [
+      "closed"
+    ],
+    "category": "stores-and-hours"
+  },
+  {
+    "id": "q27",
+    "question": "will you pay cash for my old bike or is it store credit",
+    "expect": "answer",
+    "sources": [
+      "trade-in"
+    ],
+    "mustInclude": [
+      "store credit"
+    ],
+    "category": "trade-in"
+  },
+  {
+    "id": "q28",
+    "question": "Im going on the saturday group ride, can i rent a bike that day and get any discount?",
+    "expect": "answer",
+    "sources": [
+      "group-rides",
+      "rentals"
+    ],
+    "mustInclude": [
+      "$10",
+      "7:30 a.m."
+    ],
+    "category": "group-rides"
+  },
+  {
+    "id": "q29",
+    "question": "Im buying a $1,600 road bike. is the bike fit free and can I finance it for 6 months?",
+    "expect": "answer",
+    "sources": [
+      "bike-fitting",
+      "payments-and-financing"
+    ],
+    "mustInclude": [
+      "$1,500",
+      "6 months"
+    ],
+    "category": "bike-fitting"
+  },
+  {
+    "id": "q30",
+    "question": "what hours are you open on Dec 24?",
+    "expect": "answer",
+    "sources": [
+      "stores-and-hours"
+    ],
+    "mustInclude": [
+      "3:00 p.m."
+    ],
+    "category": "stores-and-hours"
+  }
+]
